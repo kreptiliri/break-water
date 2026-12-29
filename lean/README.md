@@ -49,7 +49,7 @@ cd lean
 The first run needs network access for the toolchain, dependencies and cache.
 `lean-toolchain` selects Lean 4.35.0. `lake-manifest.json` pins Mathlib v4.35.0
 and its dependencies. Keep the manifest. No `lake update`, prebuilt project
-modules, local paths or `.scratch` files are required.
+modules or local paths are required.
 
 For subsequent runs use `./verify --final`. A missing direct Mathlib import
 triggers a selective cache request. Use `--bootstrap` to request that cache
@@ -70,7 +70,7 @@ both primitive equivalences each printed exactly
 2. When needed, `lake exe cache get` requests the imported Mathlib modules
    and their dependencies. The script disables the automatic full-cache fetch.
 3. `lake --wfail build` builds every local module. Warnings fail the check.
-4. A Lean audit reads the compiled modules with private declarations visible.
+4. A Lean audit reads the compiled modules with non-public declarations visible.
    For every declaration it runs `Lean.collectAxioms`, the function behind
    `#print axioms`. Custom axioms, unsafe declarations and dependencies outside
    `propext`, `Classical.choice` and `Quot.sound` fail the audit. This excludes

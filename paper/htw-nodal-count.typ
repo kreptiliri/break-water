@@ -31,7 +31,7 @@
 ]
 #block(inset: (x: 12pt, y: 2pt))[
  #set text(size: 10pt)
- *Disclosure.* The mathematical proof and Lean 4 formalization were produced with autonomous AI assistance. Lean 4.35.0 checked the formal proof and `leanchecker` replayed it. This note makes no priority claim and has not undergone external peer review.
+ *Scope and verification.* Lean 4.35.0 checked the formal proof and `leanchecker` replayed it. This note makes no priority claim and has not undergone external peer review.
 ]
 = Introduction and main theorem
 Let $I=[-1,1]$. On the real space $X=H^1_(0,"odd")(-1,1)$ with inner product
