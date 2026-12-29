@@ -1,0 +1,10 @@
+# Local Lean build cache and scratch workspace
+lean/.lake/
+lean/.scratch/
+
+# Local relative symlinks to parent research workspace
+/study
+/nonlocal-singularities
+
+# OS / editor artifacts
+.DS_Store

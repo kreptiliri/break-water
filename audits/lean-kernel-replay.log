@@ -1,0 +1,30 @@
+Kernel replay of compiled project modules against their imports
+Started UTC: 2026-12-29T17:42:35Z
+Working directory: lean/
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Source and build manifest SHA-256: 3d47595dfdec34a735051965eb4fee7ba9bea9f501d3523a2cfc84507c296f28
+Verifier SHA-256: a06c73293247c40787b85f94dc334b7ba9d28581474c9e37e0f13d0f89fe0a09
+Command: LEAN_NUM_THREADS=1 lake env leanchecker -v Breakwater
+replaying Breakwater.Counting
+replaying Breakwater.Identity
+replaying Breakwater.Anchor
+replaying Breakwater.Realization
+replaying Breakwater.Continuation
+replaying Breakwater.Dirichlet
+replaying Breakwater.Bridge
+replaying Breakwater.DirichletOperator
+replaying Breakwater.LogOperator
+replaying Breakwater.Deformation
+replaying Breakwater.LogKernel
+replaying Breakwater.Target
+replaying Breakwater.Ordering
+replaying Breakwater.Conclusion
+replaying Breakwater.Sine
+replaying Breakwater.Local
+replaying Breakwater.Eigen
+replaying Breakwater.SineBridge
+replaying Breakwater.Positive
+replaying Breakwater.Slope
+replaying Breakwater
+Finished UTC: 2026-12-29T17:44:19Z
+Exit code: 0

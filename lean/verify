@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Build every Breakwater source and audit its elaborated declarations."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+FINAL_MODULE = "Breakwater.Conclusion"
+
+
+def sources():
+    files = [Path("Breakwater.lean"), *sorted(Path("Breakwater").rglob("*.lean"))]
+    return {path: path.read_bytes() for path in files}
+
+
+def fingerprint(files):
+    """SHA-256 of a sorted sha256sum manifest, with paths relative to lean/."""
+    manifest = hashlib.sha256()
+    for path in sorted(files, key=Path.as_posix):
+        digest = hashlib.sha256(files[path]).hexdigest()
+        manifest.update(f"{digest}  {path.as_posix()}\n".encode())
+    return manifest.hexdigest()
+
+
+def imports(files):
+    # Ask Lean's own header parser, including private imports and multiline headers.
+    raw = subprocess.check_output(["lean", "--deps-json", *files], text=True)
+    headers = json.loads(raw)["imports"]
+    if len(headers) != len(files):
+        sys.exit("Lean did not parse every source header.")
+    graph = {}
+    for path, entry in zip(files, headers):
+        if entry["errors"]:
+            sys.exit("\n".join(entry["errors"]))
+        name = ".".join(path.with_suffix("").parts)
+        if name in graph or any(not part.isidentifier() for part in path.with_suffix("").parts):
+            sys.exit(f"Ambiguous or unsupported module path: {path}")
+        graph[name] = {i["module"] for i in entry["result"]["imports"]}
+    seen, pending = set(), ["Breakwater"]
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        if name not in graph:
+            sys.exit(f"Missing source for imported module {name}")
+        seen.add(name)
+        pending.extend(dep for dep in graph[name] if dep.startswith("Breakwater."))
+    missing = sorted(graph.keys() - seen)
+    if missing:
+        sys.exit("Unreachable from Breakwater.lean: " + ", ".join(missing))
+    deps = set().union(*graph.values())
+    if deps & {"Mathlib", "Mathlib.Tactic"}:
+        sys.exit("Replace umbrella Mathlib imports with specific modules.")
+    targets = sorted(dep for dep in deps if dep.startswith("Mathlib."))
+    if not targets:
+        sys.exit("No Mathlib imports detected. Refusing an unscoped cache download.")
+    return sorted(graph), targets
+
+
+# Non-module import loads private declarations too. Check by originating module,
+# so a private helper or an axiom outside the Breakwater namespace cannot escape.
+AUDIT = r"""
+import Lean
+import Breakwater
+open Lean
+
+run_cmd do
+  let env ← getEnv
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let modules : Array String := __MODULES__
+  let mut count := 0
+  let mut publicThms := 0
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod.toName
+      | throwError "Missing compiled module {mod}"
+    let data := env.header.moduleData[idx.toNat]!
+    for ci in data.constants.qsort (fun x y => Name.lt x.name y.name) do
+      count := count + 1
+      if ci.isAxiom then throwError "Custom axiom {ci.name} in {mod}"
+      if ci.isUnsafe then throwError "Unsafe declaration {ci.name} in {mod}"
+      let axs ← collectAxioms ci.name
+      let bad := axs.filter fun ax => !allowed.contains ax
+      unless bad.isEmpty do
+        throwError "Unexpected axioms in {mod}, {ci.name}: {bad.toList}"
+      if ci.isTheorem && !isPrivateName ci.name && !ci.name.isInternal then
+        publicThms := publicThms + 1
+        IO.println s!"{ci.name}  {axs.toList}"
+  for name in #[``Breakwater.sine_count, ``Breakwater.local_unique_zero,
+      ``Breakwater.pinned_count, ``Breakwater.continuation_count] do
+    unless (env.find? name).any (·.isTheorem) do throwError "Missing theorem {name}"
+  if modules.contains "__FINAL_MODULE__" then
+    let name := `Breakwater.htw_zero_count
+    let some ci := env.find? name | throwError "Missing theorem {name}"
+    unless ci.isTheorem && ci.type == mkConst `Breakwater.HTW.Conclusion do
+      throwError "Expected {name} : Breakwater.HTW.Conclusion without parameters"
+    unless env.getModuleIdxFor? name == env.getModuleIdx? `__FINAL_MODULE__ do
+      throwError "{name} must be declared in __FINAL_MODULE__"
+  IO.println s!"Checked {count} declarations in {modules.size} modules, including {publicThms} public theorems."
+"""
+
+# Exercise the public imports just as a downstream module would. The audit above
+# deliberately sees private declarations, so it cannot check public visibility.
+FINAL_IMPORT = r"""
+module
+public import Breakwater
+public section
+example : Breakwater.HTW.Conclusion := Breakwater.htw_zero_count
+#check Breakwater.htw_zero_count
+#check Breakwater.exists_dirichlet_iff
+#check Breakwater.HTW.exists_profile_iff
+#print Breakwater.HTW.Conclusion
+#print Breakwater.HTW.PositiveRank
+#print Breakwater.PinnedZeroConclusion
+#print axioms Breakwater.htw_zero_count
+#print axioms Breakwater.exists_dirichlet_iff
+#print axioms Breakwater.HTW.exists_profile_iff
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bootstrap", action="store_true",
+                        help="request the selective Mathlib cache even if direct imports exist")
+    parser.add_argument("--final", action="store_true",
+                        help="require Breakwater.Conclusion and its public HTW theorem")
+    args = parser.parse_args()
+    os.chdir(Path(__file__).resolve().parent)
+    os.environ.pop("LEAN_PATH", None)
+    os.environ["MATHLIB_NO_CACHE_ON_UPDATE"] = "1"
+    verifier = Path(__file__).resolve()
+    script = verifier.read_bytes()
+    pins = {Path(f): Path(f).read_bytes() for f in
+            ("lean-toolchain", "lakefile.toml", "lake-manifest.json")}
+    version = pins[Path("lean-toolchain")].decode().strip().split(":v")[-1]
+    actual = subprocess.check_output(["lean", "--version"], text=True).strip()
+    if not actual.startswith(f"Lean (version {version},"):
+        sys.exit(f"Expected Lean {version}, got {actual}")
+    print(actual, flush=True)
+    snapshot = sources()
+    modules, targets = imports(snapshot)
+    if args.final and FINAL_MODULE not in modules:
+        sys.exit(f"Final verification requires {FINAL_MODULE}.")
+    print("Source and build manifest SHA-256:", fingerprint({**snapshot, **pins}), flush=True)
+    print("Verifier SHA-256:", hashlib.sha256(script).hexdigest(), flush=True)
+    cache = Path(".lake/packages/mathlib/.lake/build/lib/lean")
+    if args.bootstrap or any(not (cache / Path(*m.split("."))).with_suffix(".olean").is_file()
+                             for m in targets):
+        print(f"Fetching {len(targets)} Mathlib imports and their dependencies.", flush=True)
+        subprocess.run(["lake", "exe", "cache", "get", *targets], check=True)
+    print("Building " + ", ".join(modules), flush=True)
+    subprocess.run(["lake", "--wfail", "build", *("+" + m for m in modules)], check=True)
+    audit = AUDIT.replace("__MODULES__", "#" + json.dumps(modules, ensure_ascii=False))
+    audit = audit.replace("__FINAL_MODULE__", FINAL_MODULE)
+    lean = ["lake", "env", "lean", "-j2", "-DwarningAsError=true", "--stdin"]
+    subprocess.run(lean, input=audit, text=True, check=True)
+    if FINAL_MODULE in modules:
+        subprocess.run(lean, input=FINAL_IMPORT, text=True, check=True)
+    if (sources() != snapshot or verifier.read_bytes() != script or
+            any(path.read_bytes() != data for path, data in pins.items())):
+        sys.exit("Sources, verifier or build configuration changed during verification. Run again.")
+    print("Verification passed on unchanged inputs.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as err:
+        sys.exit(err.returncode)
+    except OSError as err:
+        sys.exit(str(err))
