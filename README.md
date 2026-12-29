@@ -4,10 +4,10 @@ Iliass El Hamdi · [Paper (PDF)](paper/htw-nodal-count.pdf) · [Typst source](pa
 
 The conjecture following Corollary 3.10 of [Huang, Tong and Wei, §3](https://arxiv.org/html/2209.08232v2#S3) asks how many times an odd eigenfunction crosses zero on the positive half of the interval.
 
-**Theorem.** On the real odd Dirichlet space $H^1_{0,\mathrm{odd}}(-1,1)$ with inner product $\int_{-1}^1 u'v'$, let
+**Theorem.** On the real odd Dirichlet space $H^1_{0,\mathrm{odd}}(-1,1)$ with the derivative inner product $\langle u,v\rangle = \int_{-1}^1 u'(x)\thinspace v'(x)\thinspace dx$, let
 
 $$
-Kw(x)=-\frac{1}{\pi}\int_{-1}^1 \log|x-y|\,w(y)\,dy,
+Kw(x)=-\frac{1}{\pi}\int_{-1}^1 \log|x-y|\thinspace w(y)\thinspace dy,
 \qquad Mw(x)=Kw(x)-xKw(1).
 $$
 

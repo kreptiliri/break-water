@@ -2,10 +2,10 @@
 
 Proof note · 29 December 2026 · Period deformation argument
 
-**Theorem.** On the real Hilbert space $X=H^1_{0,\mathrm{odd}}(-1,1)$ with inner product $\int_{-1}^1 u'v'$, put $I=[-1,1]$ and
+**Theorem.** On the real Hilbert space $X=H^1_{0,\mathrm{odd}}(-1,1)$ with the derivative inner product $\langle u,v\rangle = \int_{-1}^1 u'(x)\thinspace v'(x)\thinspace dx$, put $I=[-1,1]$ and
 
 $$
-Kw(x)=-\frac1\pi\int_I\log|x-y|\,w(y)\,dy,\qquad
+Kw(x)=-\frac1\pi\int_I\log|x-y|\thinspace w(y)\thinspace dy,\qquad
 Mw(x)=Kw(x)-xKw(1).
 $$
 
@@ -15,7 +15,7 @@ This is the conjecture immediately following Corollary 3.10 of Huang, Tong and W
 
 ## A continuous family on a fixed space
 
-Set $t\in[0,1]$. For $t>0$ extend $w$ by zero to $[-R,R]$, $R=1/t$, and repeat with period $2R$. At $t=0$ use zero extension to the line. Write $H_t$ for the Hilbert transform on that domain, with multiplier $-i\mathrm{sgn}\,\xi$ (zero at zero), frequencies $\xi=\pi k/R$ on the circle. Define $K_t$ by integrating over $I$ against
+Set $t\in[0,1]$. For $t>0$ extend $w$ by zero to $[-R,R]$, $R=1/t$, and repeat with period $2R$. At $t=0$ use zero extension to the line. Write $H_t$ for the Hilbert transform on that domain, with multiplier $-i\mathrm{sgn}\thinspace \xi$ (zero at zero), frequencies $\xi=\pi k/R$ on the circle. Define $K_t$ by integrating over $I$ against
 
 $$
 L_t(s)=-\pi^{-1}\log\left|\frac{2}{\pi t}\sin\frac{\pi t s}{2}\right|,
@@ -49,12 +49,12 @@ $$
 \mathrm{Im}(g^2)=\mu(W^2)'.
 $$
 
-The second equality holds everywhere in the weak sense since $\mathrm{Re}\,g=\mu w'$ on $I$ and $W$ vanishes in the gap. The two sides have continuous representatives. In particular $(W^2)'$ is piecewise Hölder and agrees across the joins, vanishing there.
+The second equality holds everywhere in the weak sense since $\mathrm{Re}\thinspace g=\mu w'$ on $I$ and $W$ vanishes in the gap. The two sides have continuous representatives. In particular $(W^2)'$ is piecewise Hölder and agrees across the joins, vanishing there.
 
 At a zero $z\in I$ use $g(z)=\mu w'(z)$ and integrate by parts to obtain
 
 $$
-\mu^2 w'(z)^2=b^2+\mu\int_I w(y)^2 J_t(z-y)\,dy,\qquad
+\mu^2 w'(z)^2=b^2+\mu\int_I w(y)^2 J_t(z-y)\thinspace dy,\qquad
 J_t(s)=
 \begin{cases}
 \dfrac{\pi}{4R^2}\csc^2(\pi s/(2R)), & t>0,\\
@@ -74,4 +74,4 @@ At $t=1$ the odd sine basis $\sin(n\pi x)/(n\pi)$ is orthonormal in $X$, and $H_
 
 [1] D. Huang, J. Tong and D. Wei, [*On self-similar finite-time blowups of the De Gregorio model on the real line*, arXiv:2209.08232v2](https://arxiv.org/html/2209.08232v2#S3), §3, (3.1)–(3.4), Theorem 3.4, Corollary 3.5, (3.12), Corollary 3.10 and the paragraph after its proof. [Journal record](https://doi.org/10.1007/s00220-023-04784-9), *Commun. Math. Phys.* **402** (2023), 2791–2829. Numbering here refers to v2.
 
-The period deformation and squared boundary function are from the frozen Breakwater all-k manuscript, §§2–3, especially (7). The proof above uses a logarithmic kernel estimate for continuity and handles the line directly. It makes no priority claim.
+The proof above uses a logarithmic kernel estimate for continuity and handles the line directly. It makes no priority claim.

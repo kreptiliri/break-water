@@ -6,7 +6,7 @@
 
 Line references use [lean/Breakwater](../lean/Breakwater/).
 
-- **Operator.** Target.lean 29–51, 108–152 matches HTW 200–205, 218, 230. With $I=[-1,1]$ and $Kf(x)=-\pi^{-1}\int_{\mathbb{R}}f(y)\log|x-y|\,dy$, the formulas give $c(f)=Kf(1)$ and $Mf=\mathbf{1}_I(Kf-xc(f))$. Integrability holds for every profile and every $x$, including the endpoints. The assigned value at the single logarithmic pole changes no integral.
+- **Operator.** Target.lean 29–51, 108–152 matches HTW 200–205, 218, 230. With $I=[-1,1]$ and $Kf(x)=-\pi^{-1}\int_{\mathbb{R}}f(y)\log|x-y|\thinspace dy$, the formulas give $c(f)=Kf(1)$ and $Mf=\mathbf{1}_I(Kf-xc(f))$. Integrability holds for every profile and every $x$, including the endpoints. The assigned value at the single logarithmic pole changes no integral.
 - **Rank.** Target.lean 48–67, 166–181 requires a unique eigenvalue with a witness at every $n\ge1$. Every nonzero real solution in the space gets a rank, forcing positivity. There is no normalization, orientation, extra smoothness or $c(f)\ne0$ assumption. Rank equals one plus the size of the **finite** set of distinct larger positive eigenvalues. HTW 305–311 establishes simplicity. Under the spectral hypotheses, Lean proves proportionality and agreement with the strictly ordered max–min indices (Target.lean 252–286, Ordering.lean 32–40, HTW 398–408).
 - **Zeros.** Target.lean 64–67, 154–164 and Bridge.lean 219–223 cover every eigenfunction at the rank. Explicit finiteness prevents infinite zero sets passing with cardinality zero at $n=1$. The count excludes $0,1$. Nonzero derivatives within $I$ apply at all zeros in $I$, giving the inward slopes at $\pm1$ specified by HTW 282–284.
 
