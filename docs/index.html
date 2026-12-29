@@ -415,7 +415,7 @@ spectrum.onpointermove = event => {
 };
 async function start() {
   if (location.protocol === 'file:') {
-    $('status').textContent = 'This figure loads modes.json over HTTP. Run python3 -m http.server from site/ and open http://localhost:8000/.';
+    $('status').textContent = 'This figure loads modes.json over HTTP. Run python3 -m http.server from docs/ and open http://localhost:8000/.';
     return;
   }
   try {

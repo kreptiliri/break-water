@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate modes.json with Python 3, NumPy and SciPy.
 
-    uv run --no-project --with numpy --with scipy site/compute_modes.py
+    uv run --no-project --with numpy --with scipy docs/compute_modes.py
 
 Collocate P K_t on even derivatives restricted to [0,1]. Product integration
 resolves the logs against local Legendre polynomials. Integrate those same
