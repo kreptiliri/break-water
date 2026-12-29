@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Huang–Tong–Wei nodal count · Iliass El Hamdi</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --paper: #faf9f5;
+  --ink: #18181b;
+  --muted: #595853;
+  --rule: #cac8bf;
+  --red: #b91c1c;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.4 "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+main { max-width: 1176px; margin: auto; padding: 28px 38px }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+h1 span { white-space: nowrap }
+h1, h2, p, dl, dd { margin: 0 }
+h1 { font-size: clamp(28px, 3vw, 37px); letter-spacing: -.032em; line-height: 1.2 }
+header p { margin-top: 5px; color: var(--muted); font-size: 18px }
+nav { display: flex; gap: 20px; align-items: center; font-size: 15px }
+a { color: inherit; text-underline-offset: 4px; text-decoration-color: #aaa79b }
+a:hover { color: var(--red) }
+sub { line-height: 0; font-size: .72em }
+.controls {
+  display: flex; align-items: center; gap: clamp(20px, 4vw, 56px);
+  padding: 16px 0; margin-top: 22px;
+  border-block: 1px solid var(--ink);
+}
+.ranks, .transport, .labels, button { display: flex; align-items: center }
+.ranks { gap: 14px; white-space: nowrap }
+#choices { display: flex; gap: 5px }
+button {
+  cursor: pointer; font: inherit; color: inherit; background: transparent;
+  border: 1px solid var(--rule); border-radius: 3px;
+  justify-content: center; height: 36px; min-width: 36px; padding: 0;
+}
+button:hover { border-color: var(--ink) }
+button[aria-pressed=true] { color: var(--paper); background: var(--red); border-color: var(--red) }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px }
+.transport { flex: 1; gap: 22px }
+#play { background: var(--ink); color: var(--paper); border: 0; gap: 8px; min-width: 86px; font-size: 16px }
+#play:hover { background: #3a3937 }
+.track { flex: 1; min-width: 0 }
+.labels { justify-content: space-between; font-size: 14px; color: var(--muted); white-space: nowrap }
+input {
+  display: block; appearance: none; width: 100%; height: 23px; margin: 0;
+  background: linear-gradient(to right, var(--red) var(--progress, 0%), #aaa89e 0) center / 100% 2px no-repeat;
+  cursor: pointer; accent-color: var(--red);
+}
+input::-webkit-slider-thumb {
+  appearance: none; height: 15px; width: 15px; border-radius: 50%; background: var(--red);
+}
+input::-moz-range-thumb { height: 15px; width: 15px; border: 0; border-radius: 50%; background: var(--red) }
+.plots { display: grid; grid-template-columns: 1.9fr 1fr; margin: 24px 0 }
+section { min-width: 0; padding-right: 25px }
+section + section { border-left: 1px solid var(--rule); padding: 0 0 0 25px }
+h2 { font-size: 21px; letter-spacing: -.015em; margin-bottom: 10px }
+h2 span { font-style: italic; font-weight: normal; color: var(--muted); margin-right: .35em }
+.chart { width: 100%; height: clamp(235px, 32vh, 325px); display: block; overflow: visible }
+.chart text { fill: var(--muted); font-size: 14px }
+.chart .math { font: italic 16px Georgia, serif; fill: var(--ink) }
+.chart path, .chart line { fill: none; stroke-linejoin: round; stroke-linecap: round }
+.grid { stroke: #dbd9d1; stroke-width: .8 }
+.axis { stroke: #8a887f; stroke-width: 1 }
+.ghost { stroke: #89877f; stroke-width: 1.4; stroke-dasharray: 4 5; opacity: .68 }
+.active { stroke: var(--red); stroke-width: 2.4 }
+.tangent { stroke: var(--ink); stroke-width: 1.9 }
+.pin { stroke: var(--ink); fill: var(--paper); stroke-width: 1.45 }
+.dot { fill: var(--red); stroke: var(--paper); stroke-width: 1.5 }
+#spectrum { cursor: crosshair; touch-action: none; user-select: none }
+.branch { stroke: #848279; stroke-width: 1.5 }
+#spectrum .selected { fill: var(--red); font-weight: bold }
+.legend, .hint {
+  display: flex; justify-content: center; align-items: center; gap: 8px 19px;
+  flex-wrap: wrap; margin-top: 12px; font-size: 14px; color: var(--muted); text-align: center;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend svg { width: 18px; height: 14px }
+dl {
+  display: grid; grid-template-columns: .7fr .9fr 1.1fr 1.4fr 1.4fr 1.35fr;
+  text-align: center; border-block: 1px solid var(--ink); padding: 15px 0;
+}
+dl div + div { border-left: 1px solid var(--rule) }
+dt { color: var(--muted); font-size: 15px }
+dd { font: 18px/1.4 var(--mono); margin-top: 3px }
+#count { color: var(--red); font-weight: 600 }
+footer { margin: 19px 0 0; font-size: 16px; line-height: 1.5 }
+footer p + p { font-size: 15px; color: var(--muted); margin-top: 6px }
+#status { margin: 30px 0 }
+@media (max-width: 960px) {
+  main { padding: 22px }
+  .plots { grid-template-columns: 1.65fr 1fr }
+  section { padding-right: 14px }
+  section + section { padding-left: 14px }
+  .controls, .transport { gap: 15px }
+  .legend { column-gap: 10px }
+  header { gap: 9px }
+}
+@media (max-width: 760px) {
+  main { padding: 18px 16px }
+  h1 { font-size: clamp(23px, 6.5vw, 29px); text-wrap: balance }
+  header p { text-wrap: balance }
+  header p, footer { font-size: 15px }
+  nav { font-size: 14px }
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 16px; gap: 10px; padding: 12px 0 }
+  .ranks { justify-content: space-between; gap: 6px }
+  #choices { width: 76%; justify-content: space-between; gap: 3px }
+  #choices button { width: 15%; min-width: 30px }
+  #play { min-width: 76px }
+  .labels { font-size: 13px }
+  .plots { display: block; margin: 16px 0 }
+  section { padding: 0 }
+  section + section { margin-top: 15px; padding: 14px 0 0; border: 0; border-top: 1px solid var(--rule) }
+  h2 { font-size: 19px; margin-bottom: 6px }
+  .chart { height: 210px }
+  .legend, .hint { font-size: 13px; margin-top: 6px }
+  dl { grid-template-columns: repeat(3, 1fr); row-gap: 14px; padding: 12px 0 }
+  dl div:nth-child(4) { border: none }
+  dd { font-size: 15px }
+  dt { font-size: 14px }
+  footer { margin-top: 14px }
+}
+@media (max-width: 470px), (min-width: 761px) and (max-width: 830px) {
+  .detail { display: none }
+}
+@media (max-width: 470px) {
+  .legend { display: grid; grid-template-columns: auto auto; column-gap: 22px }
+  #spectrum text { font-size: 12.5px }
+}
+@media (max-width: 365px) {
+  .labels { font-size: 12px }
+  .transport { gap: 8px }
+  dd { font-size: 14px }
+  dt { font-size: 13px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>The <span>Huang–Tong–Wei</span> nodal count</h1>
+      <p>Period deformation <i>M<sub>t</sub></i> from the sine basis (<i>t</i> = 1) to the real line (<i>t</i> = 0)</p>
+    </div>
+    <nav aria-label="References">
+      <a href="https://github.com/kreptiliri/break-water/blob/main/paper/htw-nodal-count.pdf">Paper (PDF)</a>
+      <a href="https://github.com/kreptiliri/break-water/blob/main/lean/Breakwater/Target.lean">Target.lean</a>
+      <a href="https://github.com/kreptiliri/break-water">GitHub</a>
+    </nav>
+  </header>
+  <p id="status" role="status">Loading modes…</p>
+  <div id="figure" hidden>
+    <div class="controls">
+      <div class="ranks" role="group" aria-label="Rank n">
+        <span>Rank <i>n</i></span>
+        <div id="choices">
+          <button>1</button><button>2</button><button>3</button>
+          <button>4</button><button>5</button><button>6</button>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="play">
+          <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true">
+            <path id="icon" d="M1 0L11 6 1 12Z"/>
+          </svg><span>Play</span>
+        </button>
+        <div class="track">
+          <input type="range" id="time" min="0" max="10000" value="0" aria-label="Deform from t equals one to zero">
+          <div class="labels">
+            <span><i>t</i> = 1 · <span class="detail">Period 2, </span>sine basis</span>
+            <span><i>t</i> = 0 · Real line<span class="detail">, HTW</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="plots">
+      <section>
+        <h2><span>(a)</span> Eigenfunction <i>w<sub>n</sub></i>(<i>t</i>, <i>x</i>)</h2>
+        <svg class="chart" id="profile" role="img" aria-label="Normalized eigenfunction on minus one to one"></svg>
+        <div class="legend">
+          <span><svg aria-hidden="true"><circle class="dot" cx="9" cy="7" r="5"/></svg>Interior zero</span>
+          <span><svg aria-hidden="true"><circle class="pin" cx="9" cy="7" r="4"/></svg>Pinned zero</span>
+          <span><svg aria-hidden="true"><line class="tangent" x1="2" y1="12" x2="16" y2="2"/></svg>Tangent</span>
+          <span><svg aria-hidden="true"><line class="ghost" y1="7" x2="18" y2="7"/></svg>Sine basis</span>
+        </div>
+      </section>
+      <section>
+        <h2><span>(b)</span> Spectral trajectories</h2>
+        <svg class="chart" id="spectrum" role="img" aria-label="Eigenvalues on a logarithmic scale for ranks one through six"></svg>
+        <p class="hint"><span>Select a branch or drag to vary <i>t</i>.</span></p>
+      </section>
+    </div>
+    <dl>
+      <div><dt>Rank <i>n</i></dt><dd id="rank"></dd></div>
+      <div><dt>Parameter <i>t</i></dt><dd id="parameter"></dd></div>
+      <div><dt>Half-period <i>R</i></dt><dd id="period"></dd></div>
+      <div><dt>Eigenvalue <i>μ<sub>n</sub></i>(<i>t</i>)</dt><dd id="value"></dd></div>
+      <div><dt>Zeros in (0, 1)</dt><dd id="count"></dd></div>
+      <div><dt>min |<i>w<sub>n</sub>′</i>(<i>z</i>)|</dt><dd id="minimum"></dd></div>
+    </dl>
+  </div>
+  <footer>
+    <p><strong>Why the count persists.</strong> A positive integral formula for the squared slope rules out flat zeros. At the origin this also forces each eigenspace to be one-dimensional. As the period grows, the ordered branches stay distinct and each mode keeps its <i>n</i> − 1 interior zeros on (0, 1).</p>
+    <p>This interactive figure is a numerical illustration of the deformation <i>M<sub>t</sub></i>. The formal proof in Lean 4 uses no numerical computation.</p>
+  </footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const profile = $('profile'), spectrum = $('spectrum'), slider = $('time');
+const buttons = [...$('choices').children];
+const clamp = x => Math.max(0, Math.min(1, x));
+const range = n => Array.from({length: n}, (_, i) => i);
+let frames, rank = 3, t = 1, animation = null;
+let wave, spectral;
+
+// Cubic Hermite interpolation on the nonuniform deformation grid.
+// At a change of direction, flatten the interpolant to avoid overshoot.
+function interpolate(time, n, get) {
+  const k = Math.max(1, frames.findIndex(frame => frame.t >= time));
+  const at = i => get(frames[i].modes[n - 1]);
+  const dt = i => frames[i + 1].t - frames[i].t;
+  const secant = i => (at(i + 1) - at(i)) / dt(i);
+  function derivative(i) {
+    if (i === 0) return 0;
+    if (i === frames.length - 1) return secant(i - 1);
+    const a = secant(i - 1), b = secant(i);
+    if (a * b <= 0) return 0;
+    const p = 2 * dt(i) + dt(i - 1), q = dt(i) + 2 * dt(i - 1);
+    return (p + q) / (p / a + q / b);
+  }
+  const h = dt(k - 1), u = (time - frames[k - 1].t) / h;
+  return hermite(at(k - 1), at(k), h * derivative(k - 1), h * derivative(k), u);
+}
+function hermite(a, b, da, db, u) {
+  return a + u * (da + u * (3 * (b - a) - 2 * da - db + u * (2 * (a - b) + da + db)));
+}
+const mu = (time, n) => interpolate(time, n, mode => mode.mu);
+
+function element(parent, tag, attrs, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function line(svg, x1, y1, x2, y2, style = 'grid') {
+  return element(svg, 'line', {x1, y1, x2, y2, class: style});
+}
+function label(svg, x, y, text, anchor = 'middle', style = '') {
+  return element(svg, 'text', {x, y, 'text-anchor': anchor, class: style}, text);
+}
+function point(svg, cx, cy, r, style) {
+  return element(svg, 'circle', {cx, cy, r, class: style});
+}
+function path(svg, points, style) {
+  return element(svg, 'path', {d: 'M' + points.join('L'), class: style});
+}
+function setupWave() {
+  profile.replaceChildren();
+  const left = 29, right = profile.clientWidth - 20, top = 29, bottom = profile.clientHeight - 30;
+  const x = z => left + (right - left) * (z + 1) / 2;
+  const y = v => top + (bottom - top) * (1 - v) / 2;
+  element(profile, 'rect', {x: x(0), y: top, width: right - x(0), height: bottom - top, fill: '#b91c1c', opacity: .047});
+  label(profile, x(.5), 16, 'Counted interval (0, 1)');
+  for (const v of [-1, 0, 1]) {
+    line(profile, left, y(v), right, y(v), v ? 'grid' : 'axis');
+    label(profile, left - 8, y(v) + 5, v === -1 ? '−1' : v, 'end');
+  }
+  for (const z of [-1, -.5, 0, .5, 1]) {
+    line(profile, x(z), top, x(z), bottom, z ? 'grid' : 'axis');
+    label(profile, x(z), bottom + 21, String(z).replace('-', '−'));
+  }
+  label(profile, right + 14, y(0) + 5, 'x', 'middle', 'math');
+  const xs = range(641).map(i => (i - 320) / 320);
+  path(profile, xs.map(z => [x(z), y(Math.sin(rank * Math.PI * z))]), 'ghost');
+  wave = {x, y, xs, curve: element(profile, 'path', {class: 'active'}), marks: element(profile, 'g', {})};
+}
+function drawWave(zeros, slopes) {
+  const {x, y, xs, curve, marks} = wave;
+  const frequency = rank * Math.PI;
+  // Interpolate the small deviation from the exact sine, using the
+  // measured endpoint derivatives for the first and last intervals.
+  const residual = [0, ...range(63).map(i => interpolate(t, rank, m => m.residual[i]) / 10000), 0];
+  const delta = residual.map((_, j) => (residual[j + 1] - residual[j - 1]) / 2);
+  delta[0] = (slopes[0] - frequency) / 64;
+  delta[64] = (slopes.at(-1) - frequency * (-1) ** rank) / 64;
+  const points = xs.map(z => {
+    const u = Math.abs(z) * 64, j = Math.min(63, Math.floor(u));
+    const correction = hermite(residual[j], residual[j + 1], delta[j], delta[j + 1], u - j);
+    return [x(z), y(Math.sin(frequency * z) + Math.sign(z) * correction)];
+  });
+  curve.setAttribute('d', 'M' + points.join('L'));
+  marks.replaceChildren();
+  [0, ...zeros, 1].forEach((z, i) => {
+    const slope = slopes[i], dx = .36 / Math.abs(slope);
+    const end = z === 1 ? z : z + dx;
+    line(marks, x(z - dx), y(-dx * slope), x(end), y((end - z) * slope), 'tangent');
+    const marker = point(marks, x(z), y(0), z === 0 || z === 1 ? 4 : 5, z === 0 || z === 1 ? 'pin' : 'dot');
+    element(marker, 'title', {}, 'z = ' + z.toFixed(6) + ', w′ = ' + slope.toFixed(5));
+  });
+  point(marks, x(-1), y(0), 4, 'pin');
+}
+function setupSpectrum() {
+  spectrum.replaceChildren();
+  const left = 40, right = spectrum.clientWidth - 27, top = 29, bottom = spectrum.clientHeight - 30;
+  const x = time => left + (1 - time) * (right - left);
+  const y = value => top + (bottom - top) * Math.log(.34 / value) / Math.log(.34 / .047);
+  label(spectrum, left, 16, 'μₙ(t) · log scale', 'start');
+  label(spectrum, right + 15, 16, 'n', 'middle', 'math');
+  for (const value of [.05, .1, .2, .3]) {
+    line(spectrum, left, y(value), right, y(value));
+    label(spectrum, left - 8, y(value) + 5, value.toFixed(2), 'end');
+  }
+  for (const time of [1, .75, .5, .25, 0]) {
+    line(spectrum, x(time), top, x(time), bottom);
+    label(spectrum, x(time), bottom + 21, time);
+  }
+  label(spectrum, right + 17, bottom + 21, 't', 'middle', 'math');
+  const tracker = line(spectrum, left, top, left, bottom, 'axis');
+  for (let n = 1; n <= 6; n++) {
+    const points = range(241).map(i => [x(i / 240), y(mu(i / 240, n))]);
+    path(spectrum, points, n === rank ? 'active' : 'branch');
+    label(spectrum, right + 15, y(mu(0, n)) + 5, n, 'middle', n === rank ? 'selected' : '');
+  }
+  spectral = {left, right, x, y, tracker, dot: point(spectrum, left, top, 5.3, 'dot')};
+}
+function render() {
+  const zeros = range(rank - 1).map(i => interpolate(t, rank, m => m.zeros[i]));
+  const slopes = range(rank + 1).map(i => interpolate(t, rank, m => m.slopes[i]));
+  const value = mu(t, rank);
+  drawWave(zeros, slopes);
+  const {x, y, tracker, dot} = spectral;
+  tracker.setAttribute('x1', x(t));
+  tracker.setAttribute('x2', x(t));
+  dot.setAttribute('cx', x(t));
+  dot.setAttribute('cy', y(value));
+  slider.value = Math.round((1 - t) * slider.max);
+  slider.style.setProperty('--progress', (1 - t) * 100 + '%');
+  slider.setAttribute('aria-valuetext', 't = ' + t.toFixed(4));
+  $('rank').textContent = rank;
+  $('parameter').textContent = t.toFixed(4);
+  $('period').textContent = t === 0 ? '∞' : (1 / t).toFixed(3);
+  $('value').textContent = value.toFixed(6);
+  $('count').textContent = zeros.length;
+  $('minimum').textContent = Math.min(...slopes.map(Math.abs)).toFixed(4);
+}
+function select(n) {
+  rank = n;
+  buttons.forEach((button, i) => button.setAttribute('aria-pressed', i + 1 === rank));
+  setupWave();
+  setupSpectrum();
+  render();
+}
+function pause() {
+  cancelAnimationFrame(animation);
+  animation = null;
+  $('play').querySelector('span').textContent = 'Play';
+  $('icon').setAttribute('d', 'M1 0L11 6 1 12Z');
+}
+$('play').onclick = () => {
+  if (animation !== null) return pause();
+  if (t === 0) t = 1;
+  $('play').querySelector('span').textContent = 'Pause';
+  $('icon').setAttribute('d', 'M1 0H4V12H1ZM7 0H10V12H7Z');
+  const start = performance.now(), initial = t;
+  function advance(now) {
+    t = clamp(initial - (now - start) / 12000);
+    render();
+    if (t > 0) animation = requestAnimationFrame(advance);
+    else pause();
+  }
+  animation = requestAnimationFrame(advance);
+};
+buttons.forEach((button, i) => button.onclick = () => select(i + 1));
+slider.oninput = () => {
+  pause();
+  t = (slider.max - slider.value) / slider.max;
+  render();
+};
+function scrub(event, pick) {
+  const rect = spectrum.getBoundingClientRect();
+  const {left, right, y} = spectral;
+  const px = event.clientX - rect.left, py = event.clientY - rect.top;
+  const time = clamp((right - px) / (right - left));
+  if (pick) {
+    const distances = buttons.map((_, i) => Math.abs(y(mu(time, i + 1)) - py));
+    const nearest = Math.min(...distances);
+    if (nearest < 9) {
+      select(distances.indexOf(nearest) + 1);
+      return;
+    }
+  }
+  t = time;
+  render();
+}
+spectrum.onpointerdown = event => {
+  if (event.button !== 0) return;
+  pause();
+  spectrum.setPointerCapture(event.pointerId);
+  scrub(event, true);
+};
+spectrum.onpointermove = event => {
+  if (spectrum.hasPointerCapture(event.pointerId)) scrub(event, false);
+};
+async function start() {
+  if (location.protocol === 'file:') {
+    $('status').textContent = 'This figure loads modes.json over HTTP. Run python3 -m http.server from site/ and open http://localhost:8000/.';
+    return;
+  }
+  try {
+    const response = await fetch('./modes.json');
+    if (!response.ok) throw new Error(response.status);
+    frames = (await response.json()).frames;
+  } catch {
+    $('status').textContent = 'Could not load modes.json. Check that it is served alongside this page and reload.';
+    return;
+  }
+  $('status').hidden = true;
+  $('figure').hidden = false;
+  select(rank);
+  new ResizeObserver(() => select(rank)).observe(profile);
+}
+start();
+</script>
+</body>
+</html>

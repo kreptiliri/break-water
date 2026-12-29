@@ -1,6 +1,6 @@
 # The Huang–Tong–Wei nodal count
 
-Iliass El Hamdi · [Paper (PDF)](paper/htw-nodal-count.pdf) · [Typst source](paper/htw-nodal-count.typ) · [Lean proof map](lean/README.md)
+Iliass El Hamdi · [Paper (PDF)](paper/htw-nodal-count.pdf) · [Typst source](paper/htw-nodal-count.typ) · [Lean proof map](lean/README.md) · [Interactive figure](https://kreptiliri.github.io/break-water/)
 
 The conjecture following Corollary 3.10 of [Huang, Tong and Wei, §3](https://arxiv.org/html/2209.08232v2#S3) asks how many times an odd eigenfunction crosses zero on the positive half of the interval.
 

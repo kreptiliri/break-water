@@ -49,7 +49,7 @@ HTW already prove simplicity and regularity in the line problem. To transport th
 #pagebreak()
 = Periodic Hilbert deformation
 For $0<t<=1$ put $R=1/t$. Extend $w$ by zero to $[-R,R]$ and repeat with period $2R$. For $t=0$ extend by zero to the line. Write $W$ for the extension on either domain. It belongs to $H^1$ since no jump in value creates a boundary mass. Define
-$ L_t (s) = cases(-1/pi log abs(2/(pi t) sin (pi t s)/2) quad & t>0, -1/pi log abs(s) quad & t=0), $
+$ L_t (s) = cases(-1/pi log abs(2/(pi t) sin (pi t s)/2) quad & t>0",", -1/pi log abs(s) quad & t=0",") $
 $ K_t w(x)=integral_I L_t (x-y)w(y) dif y, quad M_t w(x)=K_t w(x)-x K_t w(1). $
 Evenness of the kernel makes the potential odd, so both traces of $M_t w$ vanish. In particular $M_0=M$.
 
@@ -64,7 +64,7 @@ $ abs(L_t (x-y)) <= C (1+abs(log d)+abs(log(2-d))). $
 The square of this bound is integrable on $I^2$, since both squared logarithms are integrable in $d$. This includes the corners $(1,-1)$ and $(-1,1)$. Dominated convergence gives continuity in Hilbert–Schmidt norm for $K_t$, hence compactness and operator-norm continuity after compression.
 
 Let $H_t$ denote the Hilbert transform with multiplier $-i sg xi$, zero at zero, with frequencies $xi=(pi k)/R$ on the circle. Its principal value kernel is
-$ h_t (s)=cases((2R)^(-1) cot (pi s)/(2R) quad & t>0, 1/(pi s) quad & t=0). $
+$ h_t (s)=cases((2R)^(-1) cot (pi s)/(2R) quad & t>0",", 1/(pi s) quad & t=0".") $
 Since $(L_t)'=-h_t$ distributionally, $(K_t w)'=-H_t W$ on $I$. For $v in X$ with extension $V$, integration by parts yields
 $ ⟨ M_t w,v ⟩_X=-integral_I (H_t W)v' = ⟨ H_t W', V ⟩_(L^2). $
 The last pairing is on the line or one period. Its multiplier $abs(xi)$ gives symmetry and strict positivity by Plancherel. The circle constant is excluded by oddness and the line frequency zero has measure zero. Finally $norm((M_t w)'')_2 <= norm(w')_2$ by commutation and the multiplier bound. Poincaré’s inequality with the pins gives the claimed estimate. #h(1fr)$square$
@@ -76,7 +76,7 @@ Differentiating the eigen-equation gives $re g=mu w'$ on $I$, including the inwa
 
 #lead[Lemma 3 (squared-slope identity).] _At any zero $z in I$ one has_
 $ mu^2 w'(z)^2=b^2+mu integral_I w(y)^2 J_t (z-y) dif y, quad
- J_t (s)=cases(pi/(4R^2) csc^2 (pi s)/(2R) quad & t>0, 1/(pi s^2) quad & t=0). $
+ J_t (s)=cases(pi/(4R^2) csc^2 (pi s)/(2R) quad & t>0",", 1/(pi s^2) quad & t=0".") $
 _In particular $w'(z)!=0$._
 
 #lead[Proof.] Write $q=g+b$. The multiplier formula gives
