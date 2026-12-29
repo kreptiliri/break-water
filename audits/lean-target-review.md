@@ -1,6 +1,6 @@
 # Does the Lean target match the HTW conjecture?
 
-**Yes, using the standard one-dimensional Sobolev identification below.** HTW v2 asks for exactly $n-1$ zeros in $(0,1)$ at the $n$th largest eigenvalue of $M$ ([local text](../study/tmp/novelty/2209.08232.txt), lines 14, 426–433). I found no vacuity or excluded basic-class eigenfunctions. `HTW.Conclusion` also requires existence, exhaustion and simple zeros. This review covers §3 only.
+**Yes, using the standard one-dimensional Sobolev identification below.** HTW v2 asks for exactly $n-1$ zeros in $(0,1)$ at the $n$th largest eigenvalue of $M$ ([arXiv v2](https://arxiv.org/html/2209.08232v2), §3 after Corollary 3.10). I found no vacuity or excluded basic-class eigenfunctions. `HTW.Conclusion` also requires existence, exhaustion and simple zeros. This review covers §3 only.
 
 ## What the Lean statements enforce
 
