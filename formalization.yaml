@@ -1,0 +1,187 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Nodal count for the Huang–Tong–Wei logarithmic operator"
+  description: >-
+    Proves the nodal-count conjecture following Corollary 3.10 in Section 3 of
+    De Huang, Jiajun Tong, and Dongyi Wei (Commun. Math. Phys. 402, 2023),
+    concerning the odd endpoint-pinned logarithmic operator
+    M w(x) = -(1/pi) \int_{-1}^1 log|x - y| w(y) dy - x c(w) on the odd
+    Dirichlet space H^1_{0,odd}(-1, 1), represented intrinsically in Lean by
+    supported odd primitives of global L^2(R) functions. Every positive
+    descending rank n >= 1 occurs for a unique positive eigenvalue, every
+    nontrivial eigenfunction in the class has a unique positive rank, and every
+    eigenfunction of rank n has finitely many zeros in (0, 1), precisely n - 1
+    of them, with all zeros on [-1, 1] simple (including nonzero one-sided
+    inward slopes at +-1). The proof deforms M from the period-2 periodic
+    logarithmic operator (whose odd eigenfunctions are sin(n pi x)) to the real
+    line, using a periodic squared-slope identity to enforce both eigenvalue
+    simplicity and transversality of every zero throughout the deformation.
+  authors:
+    - "Iliass El Hamdi"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Iliass El Hamdi"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "math.SP"
+  msc2020:
+    - "45C05"
+    - "45E05"
+    - "35P15"
+    - "35Q35"
+    - "76B03"
+
+sources:
+  - title: "Exact nodal count for the Huang–Tong–Wei odd pinned logarithmic operator via period deformation"
+    type: "original-proof"
+    location: "paper/htw-nodal-count.pdf in this repository"
+    relationship: "other"
+    note: >-
+      Original proof and Lean 4 formalization resolving the nodal-count
+      conjecture following Corollary 3.10 of Huang, Tong, and Wei (2023). No
+      priority claim is made; audits/priority.md documents the targeted
+      literature review.
+  - title: "On Self-similar Finite-Time Blowups of the De Gregorio Model on the Real Line"
+    authors:
+      - "De Huang"
+      - "Jiajun Tong"
+      - "Dongyi Wei"
+    contributors:
+      - name: "De Huang"
+        role: "problem-proposer"
+      - name: "Jiajun Tong"
+        role: "problem-proposer"
+      - name: "Dongyi Wei"
+        role: "problem-proposer"
+    id: "https://doi.org/10.1007/s00220-023-04784-9"
+    type: "paper"
+    location: "Commun. Math. Phys. 402 (2023), 2791–2829; arXiv:2209.08232v2, Section 3 (eqs. (3.1)–(3.4) and conjecture after Corollary 3.10)"
+    relationship: "background"
+    note: >-
+      Introduces the odd endpoint-pinned logarithmic operator M, proves
+      spectral simplicity and a floor(n/2) lower bound on interior zeros in
+      Corollary 3.10, and conjectures the exact n - 1 interior zero count.
+      Authors were emailed with the companion PDF and repository on 30 December
+      2026; no response yet at submission time.
+    author_endorsement: "no-response"
+  - title: "The Steklov Problem in a Half-Plane: the Dependence of Eigenvalues on a Piecewise-Constant Coefficient"
+    authors:
+      - "N. G. Kuznetsov"
+      - "O. V. Motygin"
+    id: "https://doi.org/10.1007/s10958-005-0192-1"
+    type: "paper"
+    location: "J. Math. Sci. (N.Y.) 127 (2005), 2429–2445 (transl. from Zap. Nauchn. Sem. POMI 297, 2003)"
+    relationship: "background"
+    note: >-
+      Proves all-index spectral simplicity for the related half-plane Steklov
+      (ice-fishing) problem for b >= 0, without stating an exact all-index
+      trace-zero count.
+  - title: "Simple spectrum and exact nodal counts for planar sloshing"
+    authors:
+      - "Felix Dongting Fei"
+    id: "https://felixf.uk/papers/planar-sloshing-nodal-count/"
+    type: "other"
+    location: "Author-posted manuscript, 17 December 2026 (peer review unverified)"
+    relationship: "background"
+    note: >-
+      Studies bounded simply connected planar Lipschitz Jordan containers,
+      which exclude the unbounded half-plane problem. Cited for honest
+      literature comparison; peer review is unverified.
+
+related_formalizations:
+  - id: "https://github.com/felixfei-research/Research/tree/344e4094aabad5d266aa844b86a8597eb1852203/mathematics/partial-differential-equations/planar-sloshing-nodal-count"
+    relationship: "independent"
+    note: >-
+      Partial Lean supplements for bounded planar sloshing containers, whose
+      README explicitly leaves the Part II spectral count outside their scope.
+      Developed independently for a distinct domain class.
+
+status:
+  scope: >-
+    Covers only the linear Section 3 eigenvalue problem and nodal-count
+    conjecture of Huang, Tong, and Wei (2023). It certifies neither nonlinear
+    De Gregorio / generalized Constantin–Lax–Majda blowup profiles nor any
+    computer-assisted numerical witnesses. The interactive visualization in
+    docs/ is purely illustrative and plays no role in the Lean proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Frontier LLM coding and reasoning agents"
+      framework: "Multi-agent orchestration (T3 Code / Codex / Antigravity)"
+      tool_setup: >-
+        Autonomous AI-assisted mathematical discovery, Lean 4 formalization,
+        and adversarial verification audits directed and reviewed by the human
+        author/maintainer.
+      cost:
+        wall_time: "Several days across iterative proof, formalization, and audit runs"
+        spend_usd: "subscription-based"
+        hardware: "Local macOS workstation plus hosted model APIs"
+      prompting_notes: >-
+        Adversarial verification loop checking statement fidelity against
+        Huang–Tong–Wei (2023), eliminating all sorrys and non-standard axioms,
+        and auditing literature comparisons.
+  spend_usd: "subscription-based"
+  notes: >-
+    The mathematical proof, Lean 4 formalization, companion Typst note, and
+    statement audits were developed with autonomous AI assistance under human
+    direction, editorial oversight, and final review by Iliass El Hamdi.
+
+fidelity:
+  divergences: >-
+    1. Function space representation: Challenge.lean defines BasicClass f
+    directly via oddness, support in [-1, 1], and the global increment identity
+    f(b) - f(a) = \int_a^b g for some g in L^2(R) (proved equivalent to the
+    internal Dirichlet space in lean/Breakwater/Dirichlet.lean and Target.lean).
+    Identifying BasicClass with the classical weak-derivative Sobolev space
+    H^1_{0,odd}(-1, 1) uses the standard one-dimensional Sobolev representative
+    and trace theorem outside Lean (documented in audits/lean-target-review.md).
+    2. Proof route vs. companion PDF: As documented in Section 5 of
+    paper/htw-nodal-count.pdf, the Lean proof establishes strict positivity via
+    logarithmic kernel expansion and polynomial approximation, C^1 output
+    regularity via L^2 translation continuity of a truncated kernel, and the
+    squared-slope identity via a direct cotangent-addition integral calculation
+    rather than the Fourier product proof presented in the prose note.
+
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: >-
+    Has not undergone external human peer review. Subjected to internal
+    adversarial audits of statement fidelity (audits/lean-target-review.md),
+    targeted literature review (audits/priority.md), a clean Lean 4.35.0 build
+    and declaration/axiom audit (lean/verify --final checking 751 declarations
+    across 21 modules in lean/Breakwater), and a separate leanchecker replay
+    (audits/lean-final-verification.log, audits/lean-kernel-replay.log).
+
+alignment:
+  namespace: "Breakwater.Palomar"
+  statements:
+    - source: "Huang, Tong, and Wei (2023 CMP / arXiv:2209.08232v2), §3, conjecture following Corollary 3.10"
+      lean: "Breakwater.Palomar.htw_nodal_count"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Proves existence and uniqueness of every descending positive rank
+        n >= 1, exhaustion and strict positivity of all eigenvalues in
+        BasicClass, exact count of n - 1 zeros in (0, 1) with explicit
+        finiteness, and simplicity of every zero on [-1, 1] including nonzero
+        inward one-sided derivatives at +-1. Relies outside Lean only on the
+        classical 1D Sobolev representative theorem identifying H^1_{0,odd}(-1,1)
+        with BasicClass.
+
+acknowledgements: >-
+  Lean 4, Mathlib, and the authors of the 2023 Communications in Mathematical
+  Physics paper (De Huang, Jiajun Tong, and Dongyi Wei) who formulated the
+  spectral problem and conjecture.
